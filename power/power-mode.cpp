@@ -5,6 +5,7 @@
 
 #include <aidl/android/hardware/power/BnPower.h>
 #include <aidl/vendor/oplus/hardware/charger/ICharger.h>
+#include <aidl/vendor/oplus/hardware/subsys_interface/subsys_radio/ISubsysRadio.h>
 #include <aidl/vendor/oplus/hardware/touch/IOplusTouch.h>
 
 #include <android-base/logging.h>
@@ -14,8 +15,14 @@
 
 #include "charger-cool-down.h"
 
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <string>
+
 using aidl::android::hardware::power::Mode;
 using aidl::vendor::oplus::hardware::charger::ICharger;
+using aidl::vendor::oplus::hardware::subsys_interface::subsys_radio::ISubsysRadio;
 using aidl::vendor::oplus::hardware::touch::IOplusTouch;
 
 #ifdef LIBPERFMGR_EXT
@@ -77,6 +84,25 @@ bool setDeviceSpecificMode(Mode type, bool enabled) {
                 charger->notifyScreenStatus(enabled, &aidl_return);
             }
             oplus::power::setChargerCoolDownActive(enabled);
+
+            // Stop modem status reports while the screen is off. Without this
+            // notification, subsys_daemon can keep waking the AP while idle.
+            static std::atomic<int32_t> serial{0};
+            for (const char* slot : {"slot1", "slot2"}) {
+                const std::string radioInstance =
+                        std::string() + ISubsysRadio::descriptor + "/" + slot;
+                std::shared_ptr<ISubsysRadio> radio = ISubsysRadio::fromBinder(
+                        ndk::SpAIBinder(AServiceManager_checkService(radioInstance.c_str())));
+                if (!radio) {
+                    continue;
+                }
+
+                auto status = radio->sendScreenState(++serial, enabled ? 1 : 0);
+                if (!status.isOk()) {
+                    LOG(WARNING) << "ISubsysRadio/" << slot
+                                 << " sendScreenState failed: " << status.getDescription();
+                }
+            }
             return false;
         }
         default:
