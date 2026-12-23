@@ -11,7 +11,9 @@ public class WindowConfiguration {
     }
 
     public Rect getAppBounds() {
-        return mWindowConfiguration.getAppBounds();
+        // OPlus Camera compares the snapshot region even when app bounds are unset.
+        Rect bounds = mWindowConfiguration.getAppBounds();
+        return bounds != null ? bounds : mWindowConfiguration.getBounds();
     }
 
     public Rect getBounds() {

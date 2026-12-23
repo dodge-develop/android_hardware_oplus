@@ -89,12 +89,11 @@ public class OplusActivityTaskManager extends OplusBaseActivityTaskManager imple
         }
     }
 
-    // --- OplusActivityTaskManager extensions expected by the OxygenOS camera app.
-    // The real ColorOS/OxygenOS framework registers task-info listeners with the system
-    // service; on AOSP there is no such service, so these are no-op stubs that report
-    // success and never deliver events. (Matches the in-APK stub return values.)
-    public boolean registerTaskInfoChangeListener(OplusTaskInfoChangeListener listener, int callingUid, int taskInfoType) {
-        return true;
+    // AudioEffectCenter registers for task changes (holo audio, zoom window). There is no
+    // OPlus task info dispatcher here, so report the registration as refused.
+    public boolean registerTaskInfoChangeListener(OplusTaskInfoChangeListener listener,
+            int callingUid, int taskInfoType) {
+        return false;
     }
 
     public List<OplusAppInfo> getVisibleTasks(int displayId) {

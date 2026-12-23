@@ -18,5 +18,9 @@ public class Settings {
                 throws android.provider.Settings.SettingNotFoundException {
             return android.provider.Settings.Secure.getIntForUser(cr, name, userHandle);
         }
+
+        public static int getIntForUser(ContentResolver cr, String name, int def, int userHandle) {
+            return android.provider.Settings.Secure.getIntForUser(cr, name, def, userHandle);
+        }
     }
 }

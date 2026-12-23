@@ -71,6 +71,11 @@ public class ViewRootImpl {
         this.mViewRootImpl.registerRtFrameCallback(frameDrawingCallback);
     }
 
+    public void registerRtFrameCallback(
+            com.oplus.wrapper.graphics.HardwareRenderer.FrameDrawingCallback callback) {
+        mViewRootImpl.registerRtFrameCallback(callback::onFrameDraw);
+    }
+
     public static void setCustomVriFlags(android.view.ViewRootImpl vri, Bundle bundle) {
         // Oplus extension not available on custom ROM, no-op
     }

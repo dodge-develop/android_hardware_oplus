@@ -20,6 +20,9 @@ public class OplusFeatureConfigManager {
     }
 
     public boolean hasFeature(String name) {
+        if (name == null) {
+            return false;
+        }
         if ("oplus.software.vibrator_lmvibrator".equals(name)) {
             // OnePlus 7/8 series use old OnePlus base camera. Don't let this feature break haptic feedback.
             if (useOnePlusBaseCamera()) {
@@ -27,12 +30,22 @@ public class OplusFeatureConfigManager {
             }
             return true;
         }
-        if ("oplus.software.vibrator_luxunvibrator".equals(name)) {
-            // COUI seekbar / number-picker haptics go through com.oplus.os.LinearmotorVibrator,
-            // which oplus-fwk now backs with the AOSP vibrator. Enable so sliders feel stock.
-            return true;
+        // Stock dodge my_product oplus-feature flags that Melody queries.
+        switch (name) {
+            // COUI haptics use the AOSP-backed LinearmotorVibrator.
+            case "oplus.software.vibrator_luxunvibrator":
+            case "oplus.software.bt.ble_scan_strategymode":
+            case "oplus.software.bt.binaural_record":
+            case "oplus.software.audio_spatializer_record":
+            // O-Reality (AudioX) features queried by AudioEffectCenter.
+            case "oplus.software.audio.audioeffect_support":
+            case "oplus.software.audio.audiox_support":
+            case "oplus.software.audio.dualspk_support":
+            case "oplus.software.audio.effect.combined":
+                return true;
+            default:
+                return false;
         }
-        return false;
     }
 
     private static boolean useOnePlusBaseCamera() {

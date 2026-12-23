@@ -1,5 +1,6 @@
 package com.oplus.wrapper.view;
 
+import android.graphics.Rect;
 import android.graphics.Region;
 
 import java.util.Map;
@@ -60,6 +61,14 @@ public class ViewTreeObserver {
 
         public void setTouchableInsets(int val) {
             mInfo.setTouchableInsets(val);
+        }
+
+        public Rect getContentInsets() {
+            return mInfo.contentInsets;
+        }
+
+        public Rect getVisibleInsets() {
+            return mInfo.visibleInsets;
         }
 
         public Region getTouchableRegion() {

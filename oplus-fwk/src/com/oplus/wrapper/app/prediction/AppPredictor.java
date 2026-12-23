@@ -1,9 +1,65 @@
 package com.oplus.wrapper.app.prediction;
 
-/**
- * Stock wraps android.app.prediction.AppPredictor for the OPlus share sheet, whose
- * predictions come from the OPlus shortcuts library this ROM lacks. Apps only need the
- * type to exist: the gallery creates it inside runCatching and casts the (null) result.
- */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+
 public class AppPredictor {
+    private final android.app.prediction.AppPredictor mTarget;
+    private CallbackImpl mCallbackImpl;
+
+    public interface Callback {
+        void onTargetsAvailable(List<AppTarget> targets);
+    }
+
+    public AppPredictor() {
+        this(null);
+    }
+
+    public AppPredictor(android.app.prediction.AppPredictor target) {
+        mTarget = target;
+    }
+
+    public void requestPredictionUpdate() {
+        if (mTarget != null) {
+            mTarget.requestPredictionUpdate();
+        }
+    }
+
+    public void destroy() {
+        if (mTarget != null) {
+            mTarget.destroy();
+        }
+    }
+
+    public void registerPredictionUpdates(Executor callbackExecutor, Callback callback) {
+        if (mTarget == null) {
+            return;
+        }
+        mCallbackImpl = new CallbackImpl(callback);
+        mTarget.registerPredictionUpdates(callbackExecutor, mCallbackImpl);
+    }
+
+    public void unregisterPredictionUpdates(Callback callback) {
+        if (mTarget != null && mCallbackImpl != null && callback == mCallbackImpl.mCallback) {
+            mTarget.unregisterPredictionUpdates(mCallbackImpl);
+        }
+    }
+
+    private static class CallbackImpl implements android.app.prediction.AppPredictor.Callback {
+        private final Callback mCallback;
+
+        CallbackImpl(Callback callback) {
+            mCallback = callback;
+        }
+
+        @Override
+        public void onTargetsAvailable(List<android.app.prediction.AppTarget> targets) {
+            List<AppTarget> wrapped = new ArrayList<>(targets.size());
+            for (int i = 0; i < targets.size(); i++) {
+                wrapped.add(new AppTarget(targets.get(i)));
+            }
+            mCallback.onTargetsAvailable(wrapped);
+        }
+    }
 }

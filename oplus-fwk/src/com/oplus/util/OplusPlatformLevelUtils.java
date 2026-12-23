@@ -9,6 +9,10 @@ import android.os.SystemProperties;
  * unless ro.oplus.platform_level says otherwise.
  */
 public class OplusPlatformLevelUtils {
+    public static final int LEVEL_UNDEF = 0;
+    public static final int LEVEL_LOWER = 1;
+    public static final int LEVEL_MIDDLE = 2;
+    public static final int LEVEL_HIGH = 3;
 
     private static final int DEFAULT_LEVEL = 3;
 

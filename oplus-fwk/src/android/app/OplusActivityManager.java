@@ -101,7 +101,7 @@ public class OplusActivityManager extends OplusBaseActivityManager implements IO
     }
 
     public java.util.List<String> getGlobalPkgWhiteList(int type) throws android.os.RemoteException {
-        return new java.util.ArrayList<>();
+        return new ArrayList<>();
     }
 
     public java.util.List<String> getStageProtectListFromPkg(String callerPkg, int type) throws android.os.RemoteException {
@@ -144,6 +144,31 @@ public class OplusActivityManager extends OplusBaseActivityManager implements IO
 
     public List<String> getTaskPkgList(int taskId) {
         return new ArrayList<>();
+    }
+
+    public List<ActivityManager.RunningAppProcessInfo> getRunningAppProcesses() throws RemoteException {
+        return new java.util.ArrayList<>();
+    }
+
+    // AudioEffectCenter maps the pids of a shared-uid app to package names with this.
+    // Only RemoteException is caught around it, so a missing method would kill the
+    // service with NoSuchMethodError.
+    public List<ActivityManager.RunningAppProcessInfo> getRunningAppProcessInfos(List<Integer> pids)
+            throws RemoteException {
+        List<ActivityManager.RunningAppProcessInfo> result = new ArrayList<>();
+        if (pids == null) {
+            return result;
+        }
+        List<ActivityManager.RunningAppProcessInfo> all = ActivityManager.getService().getRunningAppProcesses();
+        if (all == null) {
+            return result;
+        }
+        for (ActivityManager.RunningAppProcessInfo info : all) {
+            if (pids.contains(info.pid)) {
+                result.add(info);
+            }
+        }
+        return result;
     }
 
     public List<ActivityManager.RunningTaskInfo> getFilteredTasks(int maxNum, boolean filterOnlyVisibleRecents) {

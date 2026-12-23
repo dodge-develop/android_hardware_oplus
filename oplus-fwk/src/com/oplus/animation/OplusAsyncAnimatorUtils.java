@@ -1,8 +1,10 @@
 package com.oplus.animation;
 
+import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.RenderNode;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 
 /**
  * Stock applies these on the render thread. Apply them directly on the UI thread instead.
@@ -61,8 +63,24 @@ public final class OplusAsyncAnimatorUtils {
         return true;
     }
 
-    // The rounded outline is only a visual refinement, report it as not handled.
     public static boolean setOutlineRoundRect(View view, Rect rect, float radius, float alpha) {
-        return false;
+        if (view == null || rect == null) {
+            return false;
+        }
+
+        final Rect outlineBounds = new Rect(rect);
+        final float outlineRadius = radius;
+        final float outlineAlpha = alpha;
+
+        // The caller owns clipToOutline; update only the outline geometry.
+        view.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline outline) {
+                outline.setRoundRect(outlineBounds, outlineRadius);
+                outline.setAlpha(outlineAlpha);
+            }
+        });
+        view.invalidateOutline();
+        return true;
     }
 }
